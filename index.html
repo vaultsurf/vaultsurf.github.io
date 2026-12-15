@@ -3,67 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#09090a">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gzO+/lmvoS68buMQCh2SHVcgCDw6HoYMkSDd/JjSrdk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://api.pwnedpasswords.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
-<title>Vault</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uzjgxZrrahAsdX3UtpsJU4Te4vq0tMq5HAI9Dtl2ve4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://api.pwnedpasswords.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>VaultSurf</title>
 <style>
-:root{color-scheme:dark;--bg:#000;--fg:#fff;--mut:#8a8a93;--line:#1c1c22;--card:#0b0b0f;--p:#9333ea;--p2:#6b21a8;--bad:#f472b6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--bg:#09090a;--fg:#ececee;--mut:#76767e;--dim:#4a4a52;--line:#1c1c20;--card:#101012;--hover:#151518;--acc:#c8a96a;--bad:#e5484d;--warn:#d9a441;--ok:#46b98a;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
-button{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.15s}
-button:hover{border-color:var(--p)}
-button.primary{background:var(--p);border-color:var(--p);color:#fff}
-button.primary:hover{background:var(--p2)}
-button.ghost{border-color:transparent;color:var(--mut)}
-input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none}
-input:focus,textarea:focus{border-color:var(--p)}
-input[type=range]{accent-color:var(--p);padding:0;border:0;background:none}
-label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;letter-spacing:.04em;text-transform:uppercase}
-.wrap{max-width:960px;margin:0 auto;padding:24px 18px}
-.center{min-height:100vh;display:grid;place-items:center;padding:24px}
-.box{width:100%;max-width:380px}
-h1{font-weight:600;font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
-.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
-.mark{width:44px;height:44px;border-radius:12px;border:1px solid var(--p);display:grid;place-items:center;margin-bottom:18px;color:var(--p);font-weight:700}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
-.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
-.muted{color:var(--mut);font-size:12px;margin-top:14px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.brand{font-weight:600;display:flex;gap:10px;align-items:center}
-.list{display:flex;flex-direction:column;gap:8px;min-width:0}
-.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer;min-width:0}
-.item:hover,.item.on{border-color:var(--p)}
-.item>div{min-width:0}
-.item .t{font-weight:500}
-.item .s{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tag{font-size:11px;color:var(--p);border:1px solid var(--p);border-radius:999px;padding:1px 8px;white-space:nowrap}
-.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-.field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.field:last-child{border-bottom:0}
-.field .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
-.field .v{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;font-size:14px}
-.pill{font-size:12px;color:var(--mut)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--p);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
-.toast.show{opacity:1}
-.grid{display:grid;grid-template-columns:1fr;gap:16px}
+button{background:none;border:0;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--mut);transition:background .15s,color .15s}
+button:hover{background:var(--hover);color:var(--fg)}
+button.primary{background:var(--fg);color:#09090a;font-weight:500}
+button.primary:hover{background:#fff}
+button.danger:hover{color:var(--bad)}
+input,textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;outline:none;transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--acc)}
+input[type=search]{border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--card)}
+input[type=range]{accent-color:var(--acc);padding:0;border:0}
 input[type=file]{display:none}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--p);outline-offset:2px}
-@media(min-width:760px){.grid{grid-template-columns:1fr 1.2fr}}
+textarea{resize:vertical}
+label{display:block;font-size:11px;color:var(--mut);margin:16px 0 2px;letter-spacing:.08em;text-transform:uppercase}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-top:12px}
+.muted{color:var(--mut);font-size:12.5px}
+
+/* ---------- vault door (auth) ---------- */
+.center{min-height:100vh;display:grid;place-items:center;padding:24px}
+.box-auth{width:100%;max-width:340px;text-align:center}
+.box-auth form{text-align:left}
+.door{width:180px;height:180px;margin:0 auto 26px;animation:doorIn .5s ease-out both;filter:drop-shadow(0 18px 28px rgba(0,0,0,.65))}
+.door svg{width:100%;height:100%;overflow:visible}
+.door .ticks line{stroke:#3b2c12}
+.door .nums{font:700 3.9px system-ui,sans-serif;fill:#3b2c12;text-anchor:middle;dominant-baseline:central}
+.door .knurl line{stroke:#3b2c12;stroke-width:.5;opacity:.7}
+.door .dial{transform-origin:60px 60px;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.door .hub{transform-origin:60px 60px}
+.door .bolts rect{transition:transform .25s ease-in;animation:boltIn .35s .3s both}
+.door.busy .hub{animation:spin 1.1s linear infinite}
+.door.open .bolts rect{transform:translateY(12px);animation:none}
+.door.open svg{animation:swing .45s .3s ease-in forwards}
+.door.shake{animation:shake .4s}
+@keyframes doorIn{from{opacity:0;transform:scale(.94)}}
+@keyframes boltIn{from{transform:translateY(12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes swing{to{transform:perspective(500px) rotateY(-75deg) scale(1.15);opacity:0}}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+h1{font-weight:600;font-size:21px;margin:0 0 4px;letter-spacing:-.015em}
+.sub{color:var(--mut);margin:0 0 8px;font-size:13.5px}
+.box-auth .go{width:100%;margin-top:22px;padding:10px}
+.hint{color:var(--mut);font-size:12px;margin-top:14px;text-align:center}
+
+/* ---------- tumbler strength meter ---------- */
+.pins{display:flex;gap:4px;margin-top:8px}
+.pins i{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background .2s}
+.pins[data-s="1"] i:nth-child(-n+1){background:var(--bad)}
+.pins[data-s="2"] i:nth-child(-n+2){background:var(--warn)}
+.pins[data-s="3"] i:nth-child(-n+3),.pins[data-s="4"] i{background:var(--ok)}
+
+/* ---------- vault layout ---------- */
+.wrap{max-width:1000px;margin:0 auto;padding:22px 18px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;letter-spacing:-.01em;font-size:15.5px}
+.brand svg{color:var(--acc)}
+.menu{position:relative}
+.menu summary{list-style:none;cursor:pointer;color:var(--mut);padding:7px 11px;border-radius:8px;letter-spacing:.1em}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover,.menu[open] summary{background:var(--hover);color:var(--fg)}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;z-index:5;box-shadow:0 12px 32px #0008;display:flex;flex-direction:column}
+.menu .pop button{text-align:left;padding:9px 12px}
+.lockbtn{display:flex;gap:6px;align-items:center}
+.grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:16px}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}#pane{position:sticky;top:18px;align-self:start}}
+
+/* deposit boxes */
+.list{display:flex;flex-direction:column;min-width:0}
+.item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;cursor:pointer;min-width:0;transition:background .15s}
+.item:hover{background:var(--hover)}
+.item.on{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.meta{min-width:0;flex:1}
+.item .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.no{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+.dbox{position:relative;flex:none;width:36px;height:36px;border-radius:9px;background:linear-gradient(160deg,#1a1a1e,#111114);border:1px solid #24242a;display:grid;place-items:center;font-weight:600;font-size:14px;color:var(--fg)}
+.dbox::after{content:"";position:absolute;right:5px;bottom:5px;width:3px;height:3px;border-radius:50%;background:var(--dim)}
+.item.on .dbox{border-color:var(--acc)}
+.item.on .dbox::after{background:var(--acc)}
+.dbox.lg{width:48px;height:48px;border-radius:12px;font-size:19px}
+.empty{text-align:center;padding:48px 10px;color:var(--mut)}
+.empty svg{color:var(--dim);margin-bottom:10px}
+.empty p{margin:4px 0}
+
+/* detail */
+.detail{background:rgba(16,16,18,.82);border:1px solid var(--line);border-radius:16px;padding:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dhead{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.dhead h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
+.field .k{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.field .v{font-family:var(--mono);word-break:break-all;font-size:13.5px}
+.field .row button{padding:5px 9px;font-size:13px}
+.pill{font-family:var(--mono);font-size:11.5px;color:var(--mut)}
+.warnline{font-size:12.5px;color:var(--warn);display:flex;gap:8px;align-items:center}
+.warnline::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.stamp{color:var(--dim);font-size:11.5px;font-family:var(--mono);margin:14px 0 0}
+.placeholder{display:grid;place-items:center;text-align:center;min-height:220px;color:var(--mut);border-style:dashed}
+.placeholder svg{color:var(--dim);margin-bottom:8px}
+
+/* generator */
+.gout{font-family:var(--mono);font-size:17px;letter-spacing:.04em;word-break:break-all;padding:18px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);margin:12px 0 4px}
+.gout b{font-weight:400}.gout .d{color:var(--acc)}.gout .y{color:#8ab4f8}
+
+/* status bar */
+.status{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap;padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px));font:11.5px var(--mono);color:var(--mut);background:linear-gradient(transparent,var(--bg) 40%)}
+.status .dot{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.status b{color:var(--fg);font-weight:400}
+
+.toast{position:fixed;left:50%;bottom:44px;transform:translate(-50%,8px);background:var(--fg);color:#09090a;padding:7px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s);
 const enc=new TextEncoder(), dec=new TextDecoder();
 const STORE='vault.v1', ITER=600000, IDLE_MS=5*60*1000, CLIP_MS=15000, HIDE_MS=60*1000;
-let S={key:null,salt:null,iter:ITER,vault:null,sel:null,mode:'view',draft:null,reveal:false,q:'',timer:null,hideT:null,armDel:false,genLen:24,genOut:'',clipToken:0};
+let S={key:null,salt:null,iter:ITER,vault:null,sel:null,mode:'view',draft:null,reveal:false,q:'',timer:null,hideT:null,armDel:false,genLen:24,genOut:'',clipToken:0,lockAt:0};
 const FAIL_STORE='vault.auth-throttle.v1', MAX_ITER=2000000, MIN_ITER=600000;
+let spin=0, tick=null;
 function throttleState(){try{const x=JSON.parse(localStorage.getItem(FAIL_STORE)||'{}');return {fails:Number.isInteger(x.fails)?Math.min(x.fails,20):0,until:Number.isFinite(x.until)?x.until:0};}catch{return {fails:0,until:0};}}
 function saveThrottle(fails,until){try{localStorage.setItem(FAIL_STORE,JSON.stringify({fails,until}));}catch{}}
 function validEnvelope(e){if(!e||e.v!==1||e.kdf!=='PBKDF2-SHA256'||!Number.isInteger(e.iter)||e.iter<MIN_ITER||e.iter>MAX_ITER||typeof e.salt!=='string'||typeof e.iv!=='string'||typeof e.ct!=='string')throw new Error('Invalid vault metadata');const salt=unb64(e.salt),iv=unb64(e.iv),ct=unb64(e.ct);if(salt.length!==16||iv.length!==12||ct.length<17||ct.length>50_000_000)throw new Error('Invalid vault data');return {salt,iv,ct};}
@@ -80,6 +150,66 @@ function audit(e){
   const weak=!pw||pw.length<12||strength(pw).bits<70;
   return {reused,weak};
 }
+
+/* ---------- visual helpers ---------- */
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const initial=t=>esc(([...String(t||'?').trim()][0]||'?').toUpperCase());
+const boxNo=id=>'№'+String(parseInt(String(id).slice(0,4),16)%1000||0).padStart(3,'0');
+const pins=(score,id)=>`<div class="pins"${id?` id="${id}"`:''} data-s="${score}" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`;
+const mark=(size)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="10.3"/><circle cx="12" cy="12" r="4.2"/><path d="M12 1.7v3.1M22.3 12h-3.1M12 22.3v-3.1M1.7 12h3.1" stroke-linecap="round"/></svg>`;
+function doorSVG(){
+  const R=(a,r)=>[60+r*Math.sin(a*Math.PI/180),60-r*Math.cos(a*Math.PI/180)].map(v=>v.toFixed(2));
+  // combination dial: 0-99 graduations, numbers every 10
+  let ticks='',nums='',knurl='';
+  for(let i=0;i<100;i++){const maj=i%10===0,mid=i%5===0;ticks+=`<line x1="60" y1="40.2" x2="60" y2="${maj?43.6:mid?42.6:41.7}" stroke-width="${maj?.7:.4}" transform="rotate(${i*3.6} 60 60)"/>`;}
+  for(let i=0;i<100;i+=10){const [x,y]=R(i*3.6,15.4);nums+=`<text x="${x}" y="${y}" transform="rotate(${i*3.6} ${x} ${y})">${i}</text>`;}
+  for(let i=0;i<36;i++) knurl+=`<line x1="60" y1="51.2" x2="60" y2="52.6" transform="rotate(${i*10} 60 60)"/>`;
+  const bolts=[0,45,90,135,180,225,270,315].map(a=>`<g transform="rotate(${a+22.5} 60 60)"><rect x="56.6" y="3.2" width="6.8" height="9" rx="1.6" fill="url(#vBolt)"/></g>`).join('');
+  const rivets=Array.from({length:16},(_,i)=>{const [x,y]=R(i*22.5,46.3);return `<circle cx="${x}" cy="${y}" r="1.15" fill="url(#vRivet)"/>`;}).join('');
+  const spokes=[0,120,240].map(a=>{const [x1,y1]=R(a,22),[x2,y2]=R(a,37.5);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#vSpoke)" stroke-width="3.4" stroke-linecap="round"/><circle cx="${R(a,39.5)[0]}" cy="${R(a,39.5)[1]}" r="3.6" fill="url(#vKnob)"/>`;}).join('');
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <defs>
+      <radialGradient id="vSteel" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#5d626c"/><stop offset=".45" stop-color="#363941"/><stop offset="1" stop-color="#17181c"/></radialGradient>
+      <linearGradient id="vFrame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4e57"/><stop offset=".5" stop-color="#202227"/><stop offset="1" stop-color="#0c0d10"/></linearGradient>
+      <linearGradient id="vBevel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a909b"/><stop offset=".5" stop-color="#2a2c32"/><stop offset="1" stop-color="#0e0f12"/></linearGradient>
+      <radialGradient id="vBrass" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#f3dca0"/><stop offset=".45" stop-color="#c9a35a"/><stop offset="1" stop-color="#6e5124"/></radialGradient>
+      <radialGradient id="vBrassDark" cx="40%" cy="32%" r="70%"><stop offset="0" stop-color="#d9b46a"/><stop offset="1" stop-color="#5a4119"/></radialGradient>
+      <linearGradient id="vBolt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3d44"/><stop offset=".45" stop-color="#b9bec8"/><stop offset="1" stop-color="#3a3d44"/></linearGradient>
+      <radialGradient id="vRivet" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#c5cad3"/><stop offset="1" stop-color="#2a2c32"/></radialGradient>
+      <linearGradient id="vSpoke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d8df"/><stop offset=".5" stop-color="#6b707a"/><stop offset="1" stop-color="#2b2d33"/></linearGradient>
+      <radialGradient id="vKnob" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#eef0f3"/><stop offset=".5" stop-color="#7d828c"/><stop offset="1" stop-color="#25272c"/></radialGradient>
+    </defs>
+    <rect x="-1" y="33" width="9" height="12" rx="2" fill="url(#vFrame)" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
+    <rect x="-1" y="75" width="9" height="12" rx="2" fill="url(#vFrame)" stroke="#000" stroke-opacity=".5" stroke-width=".5"/>
+    <circle cx="60" cy="60" r="58.5" fill="url(#vFrame)"/>
+    <circle cx="60" cy="60" r="54.6" fill="#07080a"/>
+    <g class="bolts">${bolts}</g>
+    <circle cx="60" cy="60" r="50.5" fill="url(#vBevel)"/>
+    <circle cx="60" cy="60" r="49" fill="url(#vSteel)"/>
+    <circle cx="60" cy="60" r="43" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".6"/>
+    <circle cx="60" cy="60" r="43.6" fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".5"/>
+    <circle cx="60" cy="60" r="33" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width=".4"/>
+    ${rivets}
+    <ellipse cx="44" cy="36" rx="27" ry="14" fill="#fff" opacity=".06" transform="rotate(-32 44 36)"/>
+    <g class="hub">${spokes}<circle cx="60" cy="60" r="23.4" fill="url(#vBevel)"/></g>
+    <g class="dial" id="dial">
+      <circle cx="60" cy="60" r="21.6" fill="url(#vBrass)" stroke="#3b2c12" stroke-width=".5"/>
+      <g class="ticks">${ticks}</g><g class="nums">${nums}</g>
+      <circle cx="60" cy="60" r="9.6" fill="url(#vBrassDark)" stroke="#3b2c12" stroke-width=".5"/>
+      <g class="knurl">${knurl}</g>
+      <circle cx="60" cy="60" r="6.4" fill="url(#vBrass)"/>
+    </g>
+    <path d="M60 39.4l-2.1-3.6h4.2z" fill="#f3dca0" stroke="#3b2c12" stroke-width=".4"/>
+  </svg>`;
+}
+function turnDial(n){ spin=n*-33; const d=$('#dial'); if(d) d.style.transform=`rotate(${spin}deg)`; }
+function openDoor(){
+  const d=$('#door'); if(!d||reduced()) return Promise.resolve();
+  spin+=540; $('#dial').style.transform=`rotate(${spin}deg)`; d.classList.add('open');
+  return new Promise(r=>setTimeout(r,760));
+}
+function shakeDoor(){ const d=$('#door'); if(!d) return; d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+const colorize=s=>[...s].map(c=>/[0-9]/.test(c)?`<b class="d">${esc(c)}</b>`:/[^A-Za-z0-9]/.test(c)?`<b class="y">${esc(c)}</b>`:esc(c)).join('');
 
 async function deriveKey(pw,salt,iter){
   const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
@@ -99,7 +229,7 @@ async function seal(){
 async function create(pw){
   S.salt=crypto.getRandomValues(new Uint8Array(16)); S.iter=ITER;
   S.key=await deriveKey(pw,S.salt,S.iter); S.vault={entries:[]};
-  await seal(); enterVault();
+  await seal();
 }
 async function unlock(pw,raw=localStorage.getItem(STORE)){
   if(!raw) throw new Error('Vault not found');
@@ -136,60 +266,82 @@ function toast(msg){
 async function copy(text,label){
   try{
     await navigator.clipboard.writeText(text); const token=++S.clipToken;
-    toast(label+' copied · clearing is best-effort');
+    toast(label+' copied · clears in 15s');
     setTimeout(async()=>{try{if(token===S.clipToken && await navigator.clipboard.readText()===text) await navigator.clipboard.writeText('');}catch{}},CLIP_MS);
   }catch{ toast('Clipboard blocked by browser'); }
 }
 
-function resetTimer(){ clearTimeout(S.timer); S.timer=setTimeout(lock,IDLE_MS); }
+function resetTimer(){ clearTimeout(S.timer); S.lockAt=Date.now()+IDLE_MS; S.timer=setTimeout(lock,IDLE_MS); }
+function drawTtl(){
+  const t=$('#ttl'); if(!t||!S.vault) return;
+  const s=Math.max(0,Math.ceil((S.lockAt-Date.now())/1000));
+  t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
 function lock(){
   S.key=null;S.salt=null;S.vault=null;S.sel=null;S.mode='view';S.draft=null;S.q='';S.reveal=false;S.genOut='';S.armDel=false;S.clipToken++; clearTimeout(S.hideT);
-  clearTimeout(S.timer); renderAuth();
+  clearTimeout(S.timer); clearInterval(tick); renderAuth();
 }
-function enterVault(){ S.sel=null; S.mode='view'; S.reveal=false; resetTimer(); renderVault(); }
+function enterVault(){ S.sel=null; S.mode='view'; S.reveal=false; resetTimer(); renderVault(); clearInterval(tick); tick=setInterval(drawTtl,1000); drawTtl(); }
 
 function renderAuth(){
   const exists=!!localStorage.getItem(STORE);
-  $('#app').innerHTML=`<div class="center"><form class="box" id="auth" autocomplete="off">
-    <div class="mark">V</div>
-    <h1>${exists?'Unlock your vault':'Create your vault'}</h1>
-    <p class="sub">Encrypted and stored only on this device.</p>
-    <label>Master password</label><input id="pw" type="password" autofocus>
-    ${exists?'':`<label>Confirm</label><input id="pw2" type="password"><div class="bar"><i id="str"></i></div>`}
-    <div class="row" style="margin-top:18px"><button class="primary" style="flex:1">${exists?'Unlock':'Create vault'}</button></div>
-    <div class="err" id="err"></div>
-    ${exists?'':'<p class="muted">Minimum 12 characters. If you lose this password, the vault cannot be recovered.</p>'}
-  </form></div>`;
-  if(!exists) $('#pw').addEventListener('input',e=>$('#str').style.width=(strength(e.target.value).score*25)+'%');
+  spin=0;
+  $('#app').innerHTML=`<div class="center"><div class="box-auth">
+    <div class="door" id="door">${doorSVG()}</div>
+    <h1>${exists?'Unlock VaultSurf':'Create your vault'}</h1>
+    <p class="sub">${exists?'Enter your master password to open the vault.':'Sealed with AES-256, stored only on this device.'}</p>
+    <form id="auth" autocomplete="off">
+      <label for="pw">Master password</label><input id="pw" type="password" autofocus>
+      ${exists?'':`${pins(0,'str')}<label for="pw2">Confirm</label><input id="pw2" type="password">`}
+      <button class="primary go">${exists?'Unlock':'Create vault'}</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    ${exists?'':'<p class="hint">Minimum 12 characters. There is no recovery: if you lose this password, the vault cannot be opened.</p>'}
+  </div></div>`;
+  $('#pw').addEventListener('input',e=>{ turnDial(e.target.value.length); if(!exists) $('#str').dataset.s=strength(e.target.value).score; });
   $('#auth').onsubmit=async ev=>{
     ev.preventDefault();
-    const pw=$('#pw').value, err=$('#err'); err.textContent='';
+    const pw=$('#pw').value, err=$('#err'), door=$('#door'); err.textContent='';
     if(exists){
       const throttle=throttleState(), wait=throttle.until-Date.now();
-      if(wait>0){err.textContent=`Too many attempts. Wait ${Math.ceil(wait/1000)}s.`;return;}
-      try{ await unlock(pw); saveThrottle(0,0); enterVault(); }
+      if(wait>0){err.textContent=`Too many attempts. Wait ${Math.ceil(wait/1000)}s.`;shakeDoor();return;}
+      door.classList.add('busy');
+      try{ await unlock(pw); saveThrottle(0,0); door.classList.remove('busy'); await openDoor(); enterVault(); }
       catch{
+        door.classList.remove('busy'); shakeDoor();
         const fails=Math.min(throttle.fails+1,20), delay=Math.min(15*60*1000,1000*2**Math.min(fails,10));
         saveThrottle(fails,Date.now()+delay);
-        err.textContent='Unable to unlock. Check your master password or vault data.'; $('#pw').value='';
+        err.textContent='Unable to unlock. Check your master password or vault data.'; $('#pw').value=''; turnDial(0);
       }
     }else{
-      if(pw.length<12){err.textContent='Use at least 12 characters.';return;}
-      if(pw!==$('#pw2').value){err.textContent='Passwords do not match.';return;}
-      await create(pw);
+      if(pw.length<12){err.textContent='Use at least 12 characters.';shakeDoor();return;}
+      if(pw!==$('#pw2').value){err.textContent='Passwords do not match.';shakeDoor();return;}
+      door.classList.add('busy');
+      await create(pw); door.classList.remove('busy'); await openDoor(); enterVault();
     }
   };
 }
 
 function renderVault(){
   $('#app').innerHTML=`<div class="wrap">
-    <header>
-      <div class="brand"><span class="mark" style="margin:0;width:32px;height:32px;font-size:14px">V</span>Vault</div>
-      <div class="row"><button id="new" class="primary">New</button><button id="gen">Generator</button><button id="backup">Export backup</button><button id="import">Import backup</button><button id="change">Change master password</button><button id="lock">Lock</button><input id="backupfile" type="file" accept="application/json,.json"></div>
+    <header class="top">
+      <div class="brand">${mark(22)}VaultSurf</div>
+      <div class="row">
+        <button id="new" class="primary">+ New</button>
+        <button id="gen">Generator</button>
+        <details class="menu"><summary aria-label="More options">•••</summary><div class="pop">
+          <button id="backup">Export encrypted backup</button>
+          <button id="import">Import backup</button>
+          <button id="change">Change master password</button>
+        </div></details>
+        <button id="lock" class="lockbtn" title="Lock vault">${mark(14)}Lock</button>
+        <input id="backupfile" type="file" accept="application/json,.json">
+      </div>
     </header>
-    <input id="q" type="search" placeholder="Search title, URL, username" value="${esc(S.q)}" style="margin-bottom:14px">
+    <input id="q" type="search" placeholder="Search the vault" value="${esc(S.q)}" aria-label="Search">
     <div class="grid"><div id="list" class="list"></div><div id="pane"></div></div>
-  </div>`;
+  </div>
+  <footer class="status"><span class="row" style="gap:7px"><span class="dot"></span>Sealed · AES-256-GCM</span><span id="count"></span><span>Auto-lock <b id="ttl">5:00</b></span></footer>`;
   drawList(); drawPane();
 }
 function drawList(){
@@ -197,68 +349,75 @@ function drawList(){
   const list=S.vault.entries
     .filter(e=>[e.title,e.url,e.username,e.group].join(' ').toLowerCase().includes(q))
     .sort((a,b)=>a.title.localeCompare(b.title));
+  const n=S.vault.entries.length, c=$('#count'); if(c) c.textContent=`${n} ${n===1?'box':'boxes'}`;
   $('#list').innerHTML=list.length?list.map(e=>`<div class="item ${e.id===S.sel?'on':''}" data-id="${e.id}" role="button" tabindex="0">
-    <div><div class="t">${esc(e.title)}</div><div class="s">${esc(e.url||e.username||'')}</div></div>
-    <span class="tag">${esc(e.group||'General')}</span></div>`).join(''):'<p class="muted">No entries.</p>';
+    <span class="dbox">${initial(e.title)}</span>
+    <div class="meta"><div class="t">${esc(e.title)}</div><div class="s">${esc(e.username||e.url||'—')}</div></div>
+    <span class="no">${e.group?esc(e.group)+' · ':''}${boxNo(e.id)}</span></div>`).join('')
+    :n?`<div class="empty"><p>Nothing matches “${esc(S.q)}”.</p></div>`
+    :`<div class="empty">${mark(40)}<p>The vault is empty.</p><p class="muted">Add your first login with + New.</p></div>`;
 }
 function drawPane(){
   const e=cur(); let h;
   if(S.mode==='edit') h=formHTML(S.draft);
   else if(S.mode==='gen') h=genHTML();
   else if(e) h=detailHTML(e);
-  else h='<div class="detail muted">Select an entry, or create a new one.</div>';
+  else h=`<div class="detail placeholder"><div>${mark(32)}<div>Select a box to open it.</div></div></div>`;
   $('#pane').innerHTML=h;
 }
 function detailHTML(e){
-  const s=strength(e.password||'');
+  const s=strength(e.password||''), a=audit(e);
   let openable=false;try{const u=new URL(e.url);openable=['https:','http:'].includes(u.protocol);}catch{}
   return `<div class="detail">
-    <div class="row" style="justify-content:space-between;margin-bottom:6px">
-      <h1 style="font-size:19px">${esc(e.title)}</h1>
-      <div class="row"><button data-act="edit">Edit</button><button data-act="del" class="ghost">Delete</button></div>
+    <div class="dhead">
+      <span class="dbox lg">${initial(e.title)}</span>
+      <div class="meta"><h2>${esc(e.title)}</h2><div class="s">${esc(e.group||'General')} · ${boxNo(e.id)}</div></div>
+      <div class="row"><button data-act="edit">Edit</button><button data-act="del" class="danger">Delete</button></div>
     </div>
-    <div class="field"><div style="min-width:0"><div class="k">URL</div><div class="v">${esc(e.url||'—')}</div></div>${openable?'<button data-act="open">Open</button>':''}</div>
-    <div class="field"><div style="min-width:0"><div class="k">Username</div><div class="v">${esc(e.username||'—')}</div></div><button data-act="copyu">Copy</button></div>
-    <div class="field"><div style="min-width:0"><div class="k">Password</div><div class="v">${S.reveal?esc(e.password):'••••••••••••'}</div></div>
-      <div class="row"><button data-act="reveal">${S.reveal?'Hide':'Show'}</button><button data-act="copyp">Copy</button><button data-act="breach">Check breach</button></div></div>
-    <div class="field"><div style="flex:1"><div class="k">Strength</div><div class="bar"><i style="width:${s.score*25}%"></i></div></div><span class="pill">~${s.bits} bits</span></div>
-    ${e.notes?`<div class="field" style="display:block"><div class="k">Notes</div><div class="v" style="white-space:pre-wrap;font-family:inherit">${esc(e.notes)}</div></div>`:''}
-    ${(()=>{const a=audit(e);return a.reused||a.weak?`<div class="field" style="display:block"><div class="v" style="color:var(--bad);font-family:inherit">${a.weak?'Weak password. ':''}${a.reused?`Reused in ${a.reused} other ${a.reused===1?'entry':'entries'}.`:''}</div></div>`:'';})()}
-    <p class="muted">Updated ${new Date(e.updated).toLocaleString()}</p>
+    <div class="field"><div style="min-width:0"><div class="k">Username</div><div class="v">${esc(e.username||'—')}</div></div>${e.username?'<div class="row"><button data-act="copyu">Copy</button></div>':''}</div>
+    <div class="field"><div style="min-width:0"><div class="k">Password</div><div class="v">${S.reveal?esc(e.password):'•••• •••• ••••'}</div></div>
+      <div class="row"><button data-act="reveal">${S.reveal?'Hide':'Show'}</button><button data-act="copyp">Copy</button></div></div>
+    <div class="field"><div style="flex:1"><div class="k">Tumblers</div>${pins(s.score)}</div><span class="pill">~${s.bits} bits</span><button data-act="breach" style="padding:5px 9px;font-size:13px">Breach check</button></div>
+    ${e.url?`<div class="field"><div style="min-width:0"><div class="k">Website</div><div class="v">${esc(e.url)}</div></div>${openable?'<div class="row"><button data-act="open">Open ↗</button></div>':''}</div>`:''}
+    ${e.notes?`<div class="field" style="display:block"><div class="k">Notes</div><div style="white-space:pre-wrap">${esc(e.notes)}</div></div>`:''}
+    ${a.weak||a.reused?`<div class="field" style="display:block">${a.weak?'<div class="warnline">Weak password: consider generating a new one.</div>':''}${a.reused?`<div class="warnline">Reused in ${a.reused} other ${a.reused===1?'box':'boxes'}.</div>`:''}</div>`:''}
+    <p class="stamp">Last sealed ${esc(new Date(e.updated).toLocaleString())}</p>
   </div>`;
 }
 function formHTML(d){
   return `<form class="detail" id="form" autocomplete="off">
-    <h1 style="font-size:19px">${d.id?'Edit entry':'New entry'}</h1>
-    <label>Title</label><input name="title" required value="${esc(d.title)}">
-    <label>URL</label><input name="url" type="url" placeholder="https://" value="${esc(d.url)}">
+    <div class="dhead"><span class="dbox lg">${d.title?initial(d.title):'+'}</span><div class="meta"><h2>${d.id?'Edit box':'New box'}</h2><div class="s">Encrypted the moment you save.</div></div></div>
+    <label>Title</label><input name="title" required value="${esc(d.title)}" placeholder="e.g. GitHub">
+    <label>Website</label><input name="url" type="url" placeholder="https://" value="${esc(d.url)}">
     <label>Username</label><input name="username" value="${esc(d.username)}">
     <label>Password</label>
-    <div class="row"><input name="password" id="fpw" type="password" autocomplete="new-password" value="${esc(d.password)}" style="flex:1;min-width:160px">
+    <div class="row" style="flex-wrap:nowrap"><input name="password" id="fpw" type="password" autocomplete="new-password" value="${esc(d.password)}" style="flex:1;min-width:0">
       <button type="button" data-act="fshow">Show</button><button type="button" data-act="fgen">Generate</button></div>
-    <div class="bar"><i id="fstr" style="width:${strength(d.password).score*25}%"></i></div>
-    <label>Group</label><input name="group" value="${esc(d.group)}">
+    ${pins(strength(d.password).score,'fstr')}
+    <label>Group</label><input name="group" value="${esc(d.group)}" placeholder="General">
     <label>Notes</label><textarea name="notes" rows="3">${esc(d.notes)}</textarea>
-    <div class="row" style="margin-top:18px;justify-content:flex-end">
-      <button type="button" data-act="cancel">Cancel</button><button class="primary" type="submit">Save</button>
+    <div class="row" style="margin-top:20px;justify-content:flex-end">
+      <button type="button" data-act="cancel">Cancel</button><button class="primary" type="submit">Seal &amp; save</button>
     </div>
   </form>`;
 }
 function genHTML(){
   if(!S.genOut) S.genOut=genPassword(S.genLen);
   return `<div class="detail">
-    <h1 style="font-size:19px">Generator</h1>
-    <p class="sub">Built from your device's secure random source.</p>
-    <div class="field" style="display:block"><div id="gout" class="v" style="font-size:16px">${esc(S.genOut)}</div></div>
+    <div class="dhead"><span class="dbox lg">✦</span><div class="meta"><h2>Generator</h2><div class="s">From your device's secure random source.</div></div></div>
+    <div id="gout" class="gout">${colorize(S.genOut)}</div>
     <label>Length · <span id="glv">${S.genLen}</span></label>
     <input id="glen" type="range" min="12" max="64" value="${S.genLen}">
-    <div class="row" style="margin-top:16px"><button data-act="gregen">Regenerate</button><button class="primary" data-act="gcopy">Copy</button></div>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button data-act="gregen">Regenerate</button><button class="primary" data-act="gcopy">Copy</button></div>
   </div>`;
 }
 
+document.addEventListener('click',ev=>{ document.querySelectorAll('details.menu[open]').forEach(d=>{ if(!d.contains(ev.target)) d.open=false; }); });
+$('#app').addEventListener('keydown',ev=>{ const it=ev.target.closest?.('[data-id]'); if(it&&(ev.key==='Enter'||ev.key===' ')){ ev.preventDefault(); it.click(); } });
 $('#app').addEventListener('click',async ev=>{
   const el=ev.target.closest('button,[data-id]'); if(!el) return;
-  if(el.dataset.id){ S.sel=el.dataset.id; S.mode='view'; S.reveal=false; S.armDel=false; drawList(); return drawPane(); }
+  const menu=el.closest('details.menu'); if(menu&&el.tagName==='BUTTON') menu.open=false;
+  if(el.dataset.id){ S.sel=el.dataset.id; S.mode='view'; S.reveal=false; S.armDel=false; drawList(); drawPane(); if(innerWidth<760) $('#pane').scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'}); return; }
   if(el.id==='lock') return lock();
   if(el.id==='backup') return exportBackup();
   if(el.id==='import') return $('#backupfile').click();
@@ -271,7 +430,7 @@ $('#app').addEventListener('click',async ev=>{
     case 'del':
       if(!S.armDel){ S.armDel=true; el.textContent='Confirm delete'; setTimeout(()=>{S.armDel=false;},4000); break; }
       S.vault.entries=S.vault.entries.filter(x=>x.id!==S.sel); S.sel=null; S.armDel=false; S.mode='view';
-      await seal(); drawList(); drawPane(); toast('Deleted'); break;
+      await seal(); drawList(); drawPane(); toast('Box emptied'); break;
     case 'open': window.open(e.url,'_blank','noopener,noreferrer'); break;
     case 'copyu': copy(e.username,'Username'); break;
     case 'copyp': copy(e.password,'Password'); break;
@@ -279,8 +438,8 @@ $('#app').addEventListener('click',async ev=>{
     case 'reveal': S.reveal=!S.reveal; drawPane(); break;
     case 'cancel': S.mode='view'; drawPane(); break;
     case 'fshow': { const i=$('#fpw'); i.type=i.type==='password'?'text':'password'; el.textContent=i.type==='password'?'Show':'Hide'; break; }
-    case 'fgen': { const i=$('#fpw'); i.value=genPassword(S.genLen); i.type='text'; $('#fstr').style.width=strength(i.value).score*25+'%'; break; }
-    case 'gregen': S.genOut=genPassword(S.genLen); $('#gout').textContent=S.genOut; break;
+    case 'fgen': { const i=$('#fpw'); i.value=genPassword(S.genLen); i.type='text'; $('#fstr').dataset.s=strength(i.value).score; break; }
+    case 'gregen': S.genOut=genPassword(S.genLen); $('#gout').innerHTML=colorize(S.genOut); break;
     case 'gcopy': copy(S.genOut,'Password'); break;
   }
 });
@@ -290,7 +449,7 @@ $('#app').addEventListener('change',async ev=>{
     try{await unlock(pw,raw);}catch{Object.assign(S,before);throw new Error('Backup password is incorrect or backup is damaged');}
     const confirmed=confirm('Replace the currently open vault with the imported backup? This cannot be undone unless you have another backup.');
     if(!confirmed){Object.assign(S,before);return;}
-    await seal();S.sel=null;S.mode='view';S.genOut='';renderVault();toast('Encrypted backup imported');
+    await seal();S.sel=null;S.mode='view';S.genOut='';renderVault();drawTtl();toast('Encrypted backup imported');
   }catch(e){toast(e.message||'Import failed');}finally{ev.target.value='';}
 });
 async function checkBreach(password){
@@ -324,8 +483,8 @@ async function changeMasterPassword(){
 $('#app').addEventListener('input',ev=>{
   const t=ev.target;
   if(t.id==='q'){ S.q=t.value; drawList(); }
-  else if(t.id==='glen'){ S.genLen=+t.value; $('#glv').textContent=S.genLen; S.genOut=genPassword(S.genLen); $('#gout').textContent=S.genOut; }
-  else if(t.id==='fpw'){ $('#fstr').style.width=strength(t.value).score*25+'%'; }
+  else if(t.id==='glen'){ S.genLen=+t.value; $('#glv').textContent=S.genLen; S.genOut=genPassword(S.genLen); $('#gout').innerHTML=colorize(S.genOut); }
+  else if(t.id==='fpw'){ $('#fstr').dataset.s=strength(t.value).score; }
 });
 $('#app').addEventListener('submit',async ev=>{
   if(ev.target.id!=='form') return; ev.preventDefault();
@@ -335,7 +494,7 @@ $('#app').addEventListener('submit',async ev=>{
   const i=S.vault.entries.findIndex(x=>x.id===id);
   if(i>=0) S.vault.entries[i]=rec; else S.vault.entries.push(rec);
   S.sel=id; S.mode='view'; S.reveal=false;
-  await seal(); drawList(); drawPane(); toast('Saved · encrypted');
+  await seal(); drawList(); drawPane(); toast('Sealed · encrypted');
 });
 
 ['pointerdown','keydown','input','scroll'].forEach(t=>document.addEventListener(t,()=>{ if(S.vault) resetTimer(); },{passive:true}));
@@ -344,7 +503,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.hidden && S.vault) S.hideT=setTimeout(lock,HIDE_MS);
 });
 
-if(!window.crypto?.subtle||!crypto.getRandomValues){$('#app').innerHTML='<div class="center"><div class="box"><h1>Secure browser required</h1><p class="sub">Vault requires Web Crypto in a secure context (HTTPS or localhost).</p></div></div>';}else renderAuth();
+if(!window.crypto?.subtle||!crypto.getRandomValues){$('#app').innerHTML='<div class="center"><div class="box-auth"><h1>Secure browser required</h1><p class="sub">VaultSurf requires Web Crypto in a secure context (HTTPS or localhost).</p></div></div>';}else renderAuth();
 </script>
 </body>
 </html>
