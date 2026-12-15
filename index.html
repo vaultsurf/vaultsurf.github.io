@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gzO+/lmvoS68buMQCh2SHVcgCDw6HoYMkSDd/JjSrdk='; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://api.pwnedpasswords.com; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
+<title>Vault</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#fff;--mut:#8a8a93;--line:#1c1c22;--card:#0b0b0f;--p:#9333ea;--p2:#6b21a8;--bad:#f472b6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--p)}
+button.primary{background:var(--p);border-color:var(--p);color:#fff}
+button.primary:hover{background:var(--p2)}
+button.ghost{border-color:transparent;color:var(--mut)}
+input,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--p)}
+input[type=range]{accent-color:var(--p);padding:0;border:0;background:none}
+label{display:block;font-size:12px;color:var(--mut);margin:14px 0 6px;letter-spacing:.04em;text-transform:uppercase}
+.wrap{max-width:960px;margin:0 auto;padding:24px 18px}
+.center{min-height:100vh;display:grid;place-items:center;padding:24px}
+.box{width:100%;max-width:380px}
+h1{font-weight:600;font-size:22px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.mark{width:44px;height:44px;border-radius:12px;border:1px solid var(--p);display:grid;place-items:center;margin-bottom:18px;color:var(--p);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--p);transition:width .2s}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-top:10px}
+.muted{color:var(--mut);font-size:12px;margin-top:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-weight:600;display:flex;gap:10px;align-items:center}
+.list{display:flex;flex-direction:column;gap:8px;min-width:0}
+.item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer;min-width:0}
+.item:hover,.item.on{border-color:var(--p)}
+.item>div{min-width:0}
+.item .t{font-weight:500}
+.item .s{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;color:var(--p);border:1px solid var(--p);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.field .v{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;font-size:14px}
+.pill{font-size:12px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid var(--p);padding:8px 14px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+input[type=file]{display:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1.2fr}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const enc=new TextEncoder(), dec=new TextDecoder();
+const STORE='vault.v1', ITER=600000, IDLE_MS=5*60*1000, CLIP_MS=15000, HIDE_MS=60*1000;
+let S={key:null,salt:null,iter:ITER,vault:null,sel:null,mode:'view',draft:null,reveal:false,q:'',timer:null,hideT:null,armDel:false,genLen:24,genOut:'',clipToken:0};
+const FAIL_STORE='vault.auth-throttle.v1', MAX_ITER=2000000, MIN_ITER=600000;
+function throttleState(){try{const x=JSON.parse(localStorage.getItem(FAIL_STORE)||'{}');return {fails:Number.isInteger(x.fails)?Math.min(x.fails,20):0,until:Number.isFinite(x.until)?x.until:0};}catch{return {fails:0,until:0};}}
+function saveThrottle(fails,until){try{localStorage.setItem(FAIL_STORE,JSON.stringify({fails,until}));}catch{}}
+function validEnvelope(e){if(!e||e.v!==1||e.kdf!=='PBKDF2-SHA256'||!Number.isInteger(e.iter)||e.iter<MIN_ITER||e.iter>MAX_ITER||typeof e.salt!=='string'||typeof e.iv!=='string'||typeof e.ct!=='string')throw new Error('Invalid vault metadata');const salt=unb64(e.salt),iv=unb64(e.iv),ct=unb64(e.ct);if(salt.length!==16||iv.length!==12||ct.length<17||ct.length>50_000_000)throw new Error('Invalid vault data');return {salt,iv,ct};}
+function validVault(v){return !!v&&Array.isArray(v.entries)&&v.entries.length<=100000&&v.entries.every(e=>e&&typeof e.id==='string'&&typeof e.title==='string'&&typeof e.password==='string'&&typeof e.url==='string'&&typeof e.username==='string'&&typeof e.group==='string'&&typeof e.notes==='string'&&Number.isFinite(e.updated));}
+
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const cur=()=>S.vault?.entries.find(x=>x.id===S.sel);
+function audit(e){
+  const pw=e.password||'';
+  const reused=pw?S.vault.entries.filter(x=>x.id!==e.id&&x.password===pw).length:0;
+  const weak=!pw||pw.length<12||strength(pw).bits<70;
+  return {reused,weak};
+}
+
+async function deriveKey(pw,salt,iter){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const ad=iter=>enc.encode('vault-v1|PBKDF2-SHA256|'+iter);
+
+async function makeEnvelope(vault,key,salt,iter){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:ad(iter)},key,enc.encode(JSON.stringify(vault)));
+  return {v:1,kdf:'PBKDF2-SHA256',iter,salt:b64(salt),iv:b64(iv),ct:b64(ct)};
+}
+async function seal(){
+  const env=await makeEnvelope(S.vault,S.key,S.salt,S.iter);
+  localStorage.setItem(STORE,JSON.stringify(env));
+}
+async function create(pw){
+  S.salt=crypto.getRandomValues(new Uint8Array(16)); S.iter=ITER;
+  S.key=await deriveKey(pw,S.salt,S.iter); S.vault={entries:[]};
+  await seal(); enterVault();
+}
+async function unlock(pw,raw=localStorage.getItem(STORE)){
+  if(!raw) throw new Error('Vault not found');
+  const env=JSON.parse(raw), {salt,iv,ct}=validEnvelope(env);
+  const key=await deriveKey(pw,salt,env.iter);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:ad(env.iter)},key,ct);
+  const vault=JSON.parse(dec.decode(pt));
+  if(!validVault(vault)) throw new Error('Invalid vault contents');
+  S.key=key;S.salt=salt;S.iter=env.iter;S.vault=vault;
+}
+function strength(p){
+  // Heuristic only: this is not a true entropy measurement for human-created passwords.
+  let pool=0;
+  if(/[a-z]/.test(p))pool+=26; if(/[A-Z]/.test(p))pool+=26; if(/\d/.test(p))pool+=10; if(/[^A-Za-z0-9]/.test(p))pool+=33;
+  let bits=p.length*Math.log2(Math.max(pool,1));
+  const lower=p.toLowerCase();
+  const common=['password','password123','qwerty','letmein','welcome','admin','iloveyou','123456','123456789'];
+  if(common.some(x=>lower.includes(x))) bits=Math.min(bits,20);
+  if(/(.)\1{2,}/.test(p)||/^(?:0123|1234|2345|3456|4567|5678|6789|abcd|qwer)/i.test(p)) bits=Math.min(bits,30);
+  if(p.length<12) bits=Math.min(bits,45);
+  const score=p.length<8?0:bits<50?1:bits<70?2:bits<90?3:4;
+  return {score,bits:Math.round(bits)};
+}
+function genPassword(len){
+  const set='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+?';
+  const lim=256-(256%set.length), out=[];
+  while(out.length<len){const b=crypto.getRandomValues(new Uint8Array(1))[0]; if(b<lim) out.push(set[b%set.length]);}
+  return out.join('');
+}
+function toast(msg){
+  const t=$('#toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2200);
+}
+async function copy(text,label){
+  try{
+    await navigator.clipboard.writeText(text); const token=++S.clipToken;
+    toast(label+' copied · clearing is best-effort');
+    setTimeout(async()=>{try{if(token===S.clipToken && await navigator.clipboard.readText()===text) await navigator.clipboard.writeText('');}catch{}},CLIP_MS);
+  }catch{ toast('Clipboard blocked by browser'); }
+}
+
+function resetTimer(){ clearTimeout(S.timer); S.timer=setTimeout(lock,IDLE_MS); }
+function lock(){
+  S.key=null;S.salt=null;S.vault=null;S.sel=null;S.mode='view';S.draft=null;S.q='';S.reveal=false;S.genOut='';S.armDel=false;S.clipToken++; clearTimeout(S.hideT);
+  clearTimeout(S.timer); renderAuth();
+}
+function enterVault(){ S.sel=null; S.mode='view'; S.reveal=false; resetTimer(); renderVault(); }
+
+function renderAuth(){
+  const exists=!!localStorage.getItem(STORE);
+  $('#app').innerHTML=`<div class="center"><form class="box" id="auth" autocomplete="off">
+    <div class="mark">V</div>
+    <h1>${exists?'Unlock your vault':'Create your vault'}</h1>
+    <p class="sub">Encrypted and stored only on this device.</p>
+    <label>Master password</label><input id="pw" type="password" autofocus>
+    ${exists?'':`<label>Confirm</label><input id="pw2" type="password"><div class="bar"><i id="str"></i></div>`}
+    <div class="row" style="margin-top:18px"><button class="primary" style="flex:1">${exists?'Unlock':'Create vault'}</button></div>
+    <div class="err" id="err"></div>
+    ${exists?'':'<p class="muted">Minimum 12 characters. If you lose this password, the vault cannot be recovered.</p>'}
+  </form></div>`;
+  if(!exists) $('#pw').addEventListener('input',e=>$('#str').style.width=(strength(e.target.value).score*25)+'%');
+  $('#auth').onsubmit=async ev=>{
+    ev.preventDefault();
+    const pw=$('#pw').value, err=$('#err'); err.textContent='';
+    if(exists){
+      const throttle=throttleState(), wait=throttle.until-Date.now();
+      if(wait>0){err.textContent=`Too many attempts. Wait ${Math.ceil(wait/1000)}s.`;return;}
+      try{ await unlock(pw); saveThrottle(0,0); enterVault(); }
+      catch{
+        const fails=Math.min(throttle.fails+1,20), delay=Math.min(15*60*1000,1000*2**Math.min(fails,10));
+        saveThrottle(fails,Date.now()+delay);
+        err.textContent='Unable to unlock. Check your master password or vault data.'; $('#pw').value='';
+      }
+    }else{
+      if(pw.length<12){err.textContent='Use at least 12 characters.';return;}
+      if(pw!==$('#pw2').value){err.textContent='Passwords do not match.';return;}
+      await create(pw);
+    }
+  };
+}
+
+function renderVault(){
+  $('#app').innerHTML=`<div class="wrap">
+    <header>
+      <div class="brand"><span class="mark" style="margin:0;width:32px;height:32px;font-size:14px">V</span>Vault</div>
+      <div class="row"><button id="new" class="primary">New</button><button id="gen">Generator</button><button id="backup">Export backup</button><button id="import">Import backup</button><button id="change">Change master password</button><button id="lock">Lock</button><input id="backupfile" type="file" accept="application/json,.json"></div>
+    </header>
+    <input id="q" type="search" placeholder="Search title, URL, username" value="${esc(S.q)}" style="margin-bottom:14px">
+    <div class="grid"><div id="list" class="list"></div><div id="pane"></div></div>
+  </div>`;
+  drawList(); drawPane();
+}
+function drawList(){
+  const q=S.q.trim().toLowerCase();
+  const list=S.vault.entries
+    .filter(e=>[e.title,e.url,e.username,e.group].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>a.title.localeCompare(b.title));
+  $('#list').innerHTML=list.length?list.map(e=>`<div class="item ${e.id===S.sel?'on':''}" data-id="${e.id}" role="button" tabindex="0">
+    <div><div class="t">${esc(e.title)}</div><div class="s">${esc(e.url||e.username||'')}</div></div>
+    <span class="tag">${esc(e.group||'General')}</span></div>`).join(''):'<p class="muted">No entries.</p>';
+}
+function drawPane(){
+  const e=cur(); let h;
+  if(S.mode==='edit') h=formHTML(S.draft);
+  else if(S.mode==='gen') h=genHTML();
+  else if(e) h=detailHTML(e);
+  else h='<div class="detail muted">Select an entry, or create a new one.</div>';
+  $('#pane').innerHTML=h;
+}
+function detailHTML(e){
+  const s=strength(e.password||'');
+  let openable=false;try{const u=new URL(e.url);openable=['https:','http:'].includes(u.protocol);}catch{}
+  return `<div class="detail">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h1 style="font-size:19px">${esc(e.title)}</h1>
+      <div class="row"><button data-act="edit">Edit</button><button data-act="del" class="ghost">Delete</button></div>
+    </div>
+    <div class="field"><div style="min-width:0"><div class="k">URL</div><div class="v">${esc(e.url||'—')}</div></div>${openable?'<button data-act="open">Open</button>':''}</div>
+    <div class="field"><div style="min-width:0"><div class="k">Username</div><div class="v">${esc(e.username||'—')}</div></div><button data-act="copyu">Copy</button></div>
+    <div class="field"><div style="min-width:0"><div class="k">Password</div><div class="v">${S.reveal?esc(e.password):'••••••••••••'}</div></div>
+      <div class="row"><button data-act="reveal">${S.reveal?'Hide':'Show'}</button><button data-act="copyp">Copy</button><button data-act="breach">Check breach</button></div></div>
+    <div class="field"><div style="flex:1"><div class="k">Strength</div><div class="bar"><i style="width:${s.score*25}%"></i></div></div><span class="pill">~${s.bits} bits</span></div>
+    ${e.notes?`<div class="field" style="display:block"><div class="k">Notes</div><div class="v" style="white-space:pre-wrap;font-family:inherit">${esc(e.notes)}</div></div>`:''}
+    ${(()=>{const a=audit(e);return a.reused||a.weak?`<div class="field" style="display:block"><div class="v" style="color:var(--bad);font-family:inherit">${a.weak?'Weak password. ':''}${a.reused?`Reused in ${a.reused} other ${a.reused===1?'entry':'entries'}.`:''}</div></div>`:'';})()}
+    <p class="muted">Updated ${new Date(e.updated).toLocaleString()}</p>
+  </div>`;
+}
+function formHTML(d){
+  return `<form class="detail" id="form" autocomplete="off">
+    <h1 style="font-size:19px">${d.id?'Edit entry':'New entry'}</h1>
+    <label>Title</label><input name="title" required value="${esc(d.title)}">
+    <label>URL</label><input name="url" type="url" placeholder="https://" value="${esc(d.url)}">
+    <label>Username</label><input name="username" value="${esc(d.username)}">
+    <label>Password</label>
+    <div class="row"><input name="password" id="fpw" type="password" autocomplete="new-password" value="${esc(d.password)}" style="flex:1;min-width:160px">
+      <button type="button" data-act="fshow">Show</button><button type="button" data-act="fgen">Generate</button></div>
+    <div class="bar"><i id="fstr" style="width:${strength(d.password).score*25}%"></i></div>
+    <label>Group</label><input name="group" value="${esc(d.group)}">
+    <label>Notes</label><textarea name="notes" rows="3">${esc(d.notes)}</textarea>
+    <div class="row" style="margin-top:18px;justify-content:flex-end">
+      <button type="button" data-act="cancel">Cancel</button><button class="primary" type="submit">Save</button>
+    </div>
+  </form>`;
+}
+function genHTML(){
+  if(!S.genOut) S.genOut=genPassword(S.genLen);
+  return `<div class="detail">
+    <h1 style="font-size:19px">Generator</h1>
+    <p class="sub">Built from your device's secure random source.</p>
+    <div class="field" style="display:block"><div id="gout" class="v" style="font-size:16px">${esc(S.genOut)}</div></div>
+    <label>Length · <span id="glv">${S.genLen}</span></label>
+    <input id="glen" type="range" min="12" max="64" value="${S.genLen}">
+    <div class="row" style="margin-top:16px"><button data-act="gregen">Regenerate</button><button class="primary" data-act="gcopy">Copy</button></div>
+  </div>`;
+}
+
+$('#app').addEventListener('click',async ev=>{
+  const el=ev.target.closest('button,[data-id]'); if(!el) return;
+  if(el.dataset.id){ S.sel=el.dataset.id; S.mode='view'; S.reveal=false; S.armDel=false; drawList(); return drawPane(); }
+  if(el.id==='lock') return lock();
+  if(el.id==='backup') return exportBackup();
+  if(el.id==='import') return $('#backupfile').click();
+  if(el.id==='change') return changeMasterPassword();
+  if(el.id==='new'){ S.mode='edit'; S.draft={id:'',title:'',url:'',username:'',password:'',group:'',notes:''}; return drawPane(); }
+  if(el.id==='gen'){ S.mode='gen'; return drawPane(); }
+  const e=cur();
+  switch(el.dataset.act){
+    case 'edit': S.mode='edit'; S.draft={...e}; drawPane(); break;
+    case 'del':
+      if(!S.armDel){ S.armDel=true; el.textContent='Confirm delete'; setTimeout(()=>{S.armDel=false;},4000); break; }
+      S.vault.entries=S.vault.entries.filter(x=>x.id!==S.sel); S.sel=null; S.armDel=false; S.mode='view';
+      await seal(); drawList(); drawPane(); toast('Deleted'); break;
+    case 'open': window.open(e.url,'_blank','noopener,noreferrer'); break;
+    case 'copyu': copy(e.username,'Username'); break;
+    case 'copyp': copy(e.password,'Password'); break;
+    case 'breach': checkBreach(e.password); break;
+    case 'reveal': S.reveal=!S.reveal; drawPane(); break;
+    case 'cancel': S.mode='view'; drawPane(); break;
+    case 'fshow': { const i=$('#fpw'); i.type=i.type==='password'?'text':'password'; el.textContent=i.type==='password'?'Show':'Hide'; break; }
+    case 'fgen': { const i=$('#fpw'); i.value=genPassword(S.genLen); i.type='text'; $('#fstr').style.width=strength(i.value).score*25+'%'; break; }
+    case 'gregen': S.genOut=genPassword(S.genLen); $('#gout').textContent=S.genOut; break;
+    case 'gcopy': copy(S.genOut,'Password'); break;
+  }
+});
+$('#app').addEventListener('change',async ev=>{
+  if(ev.target.id!=='backupfile'||!ev.target.files?.[0]) return;
+  try{const file=ev.target.files[0];if(file.size>50_000_000) throw new Error('Backup file is too large');const raw=await file.text();const env=JSON.parse(raw);validEnvelope(env);const pw=prompt('Enter the master password for this backup');if(pw===null)return;const before={key:S.key,salt:S.salt,iter:S.iter,vault:S.vault};
+    try{await unlock(pw,raw);}catch{Object.assign(S,before);throw new Error('Backup password is incorrect or backup is damaged');}
+    const confirmed=confirm('Replace the currently open vault with the imported backup? This cannot be undone unless you have another backup.');
+    if(!confirmed){Object.assign(S,before);return;}
+    await seal();S.sel=null;S.mode='view';S.genOut='';renderVault();toast('Encrypted backup imported');
+  }catch(e){toast(e.message||'Import failed');}finally{ev.target.value='';}
+});
+async function checkBreach(password){
+  if(!password){toast('No password to check');return;}
+  try{
+    toast('Checking breach database…');
+    const digest=new Uint8Array(await crypto.subtle.digest('SHA-1',enc.encode(password)));
+    const hex=[...digest].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const prefix=hex.slice(0,5),suffix=hex.slice(5);
+    const response=await fetch('https://api.pwnedpasswords.com/range/'+prefix,{method:'GET',headers:{'Add-Padding':'true'},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok) throw new Error('Breach service unavailable');
+    const rows=(await response.text()).split(/\r?\n/);
+    const match=rows.map(x=>x.split(':')).find(x=>x[0]===suffix);
+    const count=match?Number(match[1])||0:0;
+    toast(count?`Found in known breaches (${count.toLocaleString()} occurrences)`:'No match found in this breach dataset');
+  }catch(e){toast(e.message||'Breach check failed');}
+}
+function exportBackup(){
+  try{const raw=localStorage.getItem(STORE);if(!raw)throw new Error('No encrypted vault found');const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='vault-encrypted-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Encrypted backup downloaded');}catch(e){toast(e.message||'Backup failed');}
+}
+async function changeMasterPassword(){
+  const old=prompt('Enter your current master password');if(old===null)return;
+  const check={key:S.key,salt:S.salt,iter:S.iter,vault:S.vault};
+  try{await unlock(old); }catch{Object.assign(S,check);toast('Current password is incorrect');return;}
+  const next=prompt('Enter a new master password (at least 12 characters)');if(next===null){Object.assign(S,check);return;}
+  if(next.length<12){Object.assign(S,check);toast('New password must be at least 12 characters');return;}
+  const confirmPw=prompt('Confirm the new master password');if(confirmPw!==next){Object.assign(S,check);toast('Passwords do not match');return;}
+  try{const salt=crypto.getRandomValues(new Uint8Array(16)),key=await deriveKey(next,salt,ITER),env=await makeEnvelope(S.vault,key,salt,ITER);localStorage.setItem(STORE,JSON.stringify(env));S.key=key;S.salt=salt;S.iter=ITER;toast('Master password changed');}
+  catch(e){Object.assign(S,check);toast('Password change failed: '+(e.message||'storage error'));}
+}
+$('#app').addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.id==='q'){ S.q=t.value; drawList(); }
+  else if(t.id==='glen'){ S.genLen=+t.value; $('#glv').textContent=S.genLen; S.genOut=genPassword(S.genLen); $('#gout').textContent=S.genOut; }
+  else if(t.id==='fpw'){ $('#fstr').style.width=strength(t.value).score*25+'%'; }
+});
+$('#app').addEventListener('submit',async ev=>{
+  if(ev.target.id!=='form') return; ev.preventDefault();
+  const d=Object.fromEntries(new FormData(ev.target));
+  const id=S.draft.id||rnd();
+  const rec={id,title:d.title.trim(),url:d.url.trim(),username:d.username,password:d.password,group:d.group.trim(),notes:d.notes,updated:Date.now()};
+  const i=S.vault.entries.findIndex(x=>x.id===id);
+  if(i>=0) S.vault.entries[i]=rec; else S.vault.entries.push(rec);
+  S.sel=id; S.mode='view'; S.reveal=false;
+  await seal(); drawList(); drawPane(); toast('Saved · encrypted');
+});
+
+['pointerdown','keydown','input','scroll'].forEach(t=>document.addEventListener(t,()=>{ if(S.vault) resetTimer(); },{passive:true}));
+document.addEventListener('visibilitychange',()=>{
+  clearTimeout(S.hideT);
+  if(document.hidden && S.vault) S.hideT=setTimeout(lock,HIDE_MS);
+});
+
+if(!window.crypto?.subtle||!crypto.getRandomValues){$('#app').innerHTML='<div class="center"><div class="box"><h1>Secure browser required</h1><p class="sub">Vault requires Web Crypto in a secure context (HTTPS or localhost).</p></div></div>';}else renderAuth();
+</script>
+</body>
+</html>
